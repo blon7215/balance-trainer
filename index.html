@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b4332">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="A short offline practice for balance and quick, controlled movement.">
+<title>Balance Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--ink:#1c2a22;--mut:#5c6f64;--pri:#2d6a4f;--pri2:#e4efe8;--ok:#1f7a4c;--warn:#9a6b12;--bad:#b42318;--r:14px;--hdr:#1b4332}
+@media (prefers-color-scheme:dark){:root{--bg:#14201a;--card:#1d2c25;--ink:#eef3ef;--mut:#9aada3;--pri:#6fbf96;--pri2:#24352c;--ok:#5dce8f;--hdr:#0f1c16}}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+header{position:sticky;top:0;background:var(--hdr);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+header h1{font-size:18px;margin:0}
+header .hb{background:rgba(255,255,255,.2);color:#fff;min-height:40px;min-width:40px;padding:6px 12px;font-size:15px;border-radius:99px}
+main{max-width:640px;margin:0 auto;padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--pri2);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 2px;font-size:12px;min-height:56px}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--pri);font-weight:600}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h2{font-size:22px;margin:6px 0 10px}h3{font-size:18px;margin:4px 0 8px}
+.mut{color:var(--mut);font-size:16px}
+p{margin:0 0 10px}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:12px 16px;background:var(--pri);color:#fff;cursor:pointer;min-height:52px}
+button.sec{background:var(--pri2);color:var(--ink)}
+button.ghost{background:none;color:var(--pri);padding:6px 8px;min-height:0}
+button.xl{display:block;width:100%;min-height:60px;font-size:20px;margin-top:10px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.big{font-size:64px;font-weight:700;text-align:center;margin:16px 0 8px;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
+.mid{font-size:22px;font-weight:600;text-align:center;margin:8px 0}
+.phase{font-size:20px;font-weight:600;text-align:center;margin:8px 0 0;color:var(--pri)}
+.toggle{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--pri2)}
+.toggle:last-child{border-bottom:0}
+.toggle span{flex:1}
+.sw{position:relative;width:52px;height:32px;flex:0 0 52px;border-radius:99px;background:#c5d0c9;border:0;min-height:32px;padding:0}
+.sw.on{background:var(--pri)}
+.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on i{left:23px}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.dots i{width:16px;height:16px;border-radius:16px;background:var(--pri2);display:block}
+.dots i.on{background:var(--pri)}
+.dots i.extra{background:var(--ok)}
+.hide{display:none}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0;border-bottom:1px solid var(--pri2);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--pri2);color:var(--ink)}
+.pill.ok{background:#d9f3e3;color:#17663a}
+.speeds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.speeds button{min-height:48px;padding:8px 4px;background:var(--pri2);color:var(--ink);font-size:16px}
+.speeds button.on{background:var(--pri);color:#fff}
+.cue{min-height:42vh;display:flex;align-items:center;justify-content:center;border-radius:20px;font-weight:800;font-size:clamp(48px,16vw,112px);letter-spacing:.04em;color:#fff;text-align:center;padding:20px;margin:12px 0;line-height:1.05}
+.cue.LEFT{background:#1d4ed8}.cue.RIGHT{background:#c2410c}.cue.FORWARD{background:#15803d}.cue.BACK{background:#7e22ce}
+.counter{font-size:72px;font-weight:700;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.safety{background:#fff6e8;color:#5c3b00;border-radius:var(--r);padding:14px 16px;margin:10px 0}
+@media (prefers-color-scheme:dark){.safety{background:#3a2e18;color:#f3d7a0}.pill.ok{background:#1d3b2c;color:#9be4b8}}
+label.check{display:flex;gap:12px;align-items:center;font-size:18px;min-height:48px}
+label.check input{width:24px;height:24px;accent-color:var(--pri)}
+.drill-card h3{margin-top:0}
+.note{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Balance Trainer</h1>
+  <button class="hb" id="hh" type="button">Help</button>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+"use strict";
+const KEY='balancetrainer.v1';
+const DRILLS=[
+  {id:'single',name:'Single-leg balance',blurb:'20–30 seconds on each leg, holding a counter.',icon:'①'},
+  {id:'quick',name:'Quick feet',blurb:'Fast, light steps for 10–15 seconds, then a full rest. Three rounds.',icon:'②'},
+  {id:'react',name:'Reactive stepping',blurb:'Step quickly in the direction shown on the screen.',icon:'③'},
+  {id:'sit',name:'Fast sit-to-stand',blurb:'Stand up quickly with control, then sit down slowly. 5 to 8 times.',icon:'④'},
+  {id:'barefoot',name:'Barefoot balance',blurb:'Optional. Stand barefoot on a safe surface.',icon:'⑤'}
+];
+const CUES=[
+  {id:'LEFT',say:'Left'},
+  {id:'RIGHT',say:'Right'},
+  {id:'FORWARD',say:'Forward'},
+  {id:'BACK',say:'Back'}
+];
+const WEEK_GOAL='2–3';
+const SINGLE_SECS=25;
+const QUICK_WORK=12;
+const QUICK_REST=45;
+const QUICK_ROUNDS=3;
+const REACT_WORK=25;
+const REACT_REST=20;
+const REACT_ROUNDS=2;
+const BAREFOOT_SECS=30;
+const SIDE_REST=8;
+const SIT_MIN=5;
+const SIT_TARGET=8;
+
+const pad2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function todayISO(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function weekStartISO(d){d=d?new Date(d):new Date();const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=x.getDay();x.setDate(x.getDate()-(day===0?6:day-1));return todayISO(x);}
+function prettyDate(iso){const [y,m,da]=iso.split('-').map(Number);const d=new Date(y,m-1,da);return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad2(s%60);}
+function defaultState(){return {sessions:[],settings:{progressions:false,mute:false,interval:2}};}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(!r||typeof r!=='object')return defaultState();const s=defaultState();if(Array.isArray(r.sessions))s.sessions=r.sessions.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));if(r.settings&&typeof r.settings==='object'){s.settings.progressions=!!r.settings.progressions;s.settings.mute=!!r.settings.mute;const iv=Number(r.settings.interval);if(iv===1.5||iv===2||iv===2.5||iv===3)s.settings.interval=iv;}return s;}catch(e){return defaultState();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(BT.S));}catch(e){}}
+
+let audioCtx=null,tickTimer=null;
+function getAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();}if(audioCtx.state==='suspended'&&audioCtx.resume)audioCtx.resume();return audioCtx;}
+function beep(kind){try{const ctx=getAudio();if(!ctx)return;const now=ctx.currentTime;const beepOnce=(freq,when,dur)=>{const osc=ctx.createOscillator();const gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(0.16,when+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,when+dur);osc.start(when);osc.stop(when+dur+0.02);};if(kind==='end'){beepOnce(660,now,0.16);beepOnce(520,now+0.2,0.2);}else{beepOnce(880,now,0.18);}}catch(e){}}
+function speak(text){if(BT.S.settings.mute)return;try{const syn=window.speechSynthesis;if(!syn||!window.SpeechSynthesisUtterance)return;syn.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1;u.volume=1;u.lang='en-AU';syn.speak(u);}catch(e){}}
+function buzz(){if(BT.S.settings.mute)return;try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}}
+
+function weekDates(){return BT.S.sessions.filter(d=>d>=weekStartISO()&&d<=todayISO());}
+function weekCount(){return weekDates().length;}
+function hasToday(){return BT.S.sessions.indexOf(todayISO())!==-1;}
+function setTodayLogged(on){const t=todayISO();const i=BT.S.sessions.indexOf(t);if(on&&i===-1)BT.S.sessions.push(t);if(!on&&i!==-1)BT.S.sessions.splice(i,1);BT.S.sessions.sort();save();}
+function weekLine(){const n=weekCount();if(n===0)return 'No sessions logged this week yet. The plan is '+WEEK_GOAL+' short sessions.';if(n===1)return 'You have done 1 of '+WEEK_GOAL+' sessions this week.';if(n===2)return 'You have done 2 sessions this week — you are on track. A third is optional.';return 'You have done '+n+' sessions this week — that is the full plan.';}
+
+const BT={
+  S:load(),
+  view:'today',
+  session:null,
+  drill:null,
+  go(view,opts){stopRuntime(false);BT.view=view;if(opts)BT._opts=opts;else BT._opts=null;BT.render();},
+  render,todayISO,weekStartISO,weekCount,hasToday,setTodayLogged,weekLine,
+  startGuided,completeSession,skipDrill,finishDrill,startDrill,toggleTimer,resetTimer,
+  addRep,setRep,nextCue,tick,beep,speak,settings:function(){return BT.S.settings;}
+};
+BT.now=function(){return Date.now();};
+window.BT=BT;
+
+function stopRuntime(keepDrill){if(tickTimer){clearInterval(tickTimer);tickTimer=null;}if(window.speechSynthesis){try{speechSynthesis.cancel();}catch(e){}}if(!keepDrill)BT.drill=null;}
+function armTick(){if(tickTimer)clearInterval(tickTimer);tickTimer=setInterval(()=>BT.tick(),100);}
+
+function startGuided(){BT.session={i:0,intro:true,skipped:[]};BT.drill=null;BT.view='session';BT.render();}
+function completeSession(){setTodayLogged(true);BT.session={done:true};BT.drill=null;stopRuntime(false);BT.view='session';BT.render();}
+function currentDrillId(){if(!BT.session||BT.session.done||BT.session.intro)return null;return DRILLS[BT.session.i]&&DRILLS[BT.session.i].id;}
+function skipDrill(){if(!BT.session||BT.session.done)return;const id=currentDrillId();if(id)BT.session.skipped.push(id);advanceSession();}
+function finishDrill(){if(!BT.session||BT.session.done){if(BT.view==='play')BT.go('drills');return;}advanceSession();}
+function advanceSession(){stopRuntime(false);BT.drill=null;if(!BT.session){BT.go('today');return;}BT.session.intro=false;BT.session.i=(BT.session.i||0)+1;if(BT.session.intro===false&&BT.session.i>=DRILLS.length){completeSession();return;}BT.view='session';BT.render();}
+
+function newDrillState(id){
+  const st={id,running:false,paused:false,phase:'idle',remaining:0,phaseMs:0,round:1,side:'left',reps:0,cue:null,nextCueAt:0,startedAt:0,ended:false};
+  if(id==='single'){st.phase='left';st.phaseMs=SINGLE_SECS*1000;st.remaining=st.phaseMs;st.side='left';st.round=1;}
+  if(id==='quick'){st.phase='work';st.phaseMs=QUICK_WORK*1000;st.remaining=st.phaseMs;st.round=1;st.total=QUICK_ROUNDS;}
+  if(id==='react'){st.phase='work';st.phaseMs=REACT_WORK*1000;st.remaining=st.phaseMs;st.round=1;st.total=REACT_ROUNDS;st.cue=null;}
+  if(id==='sit'){st.phase='reps';st.reps=0;st.ended=false;}
+  if(id==='barefoot'){st.phase='work';st.phaseMs=BAREFOOT_SECS*1000;st.remaining=st.phaseMs;}
+  return st;
+}
+function startDrill(id,fromSession){stopRuntime(false);if(!fromSession)BT.session=null;BT.drill=newDrillState(id);BT.view='play';BT.render();}
+function beginWork(){const d=BT.drill;if(!d)return;d.running=true;d.paused=false;d.startedAt=BT.now();d.endAt=BT.now()+d.remaining;if(d.id==='react'&&d.phase==='work'){pickCue(true);d.nextCueAt=BT.now()+BT.S.settings.interval*1000;}beep('start');if(d.id==='react'&&d.cue){speak(d.cue.say);buzz();}armTick();BT.render();}
+function toggleTimer(){const d=BT.drill;if(!d||d.ended||d.id==='sit')return;if(!d.running){if(d.phase==='idle')return;beginWork();return;}d.running=false;d.paused=true;d.remaining=Math.max(0,d.endAt-BT.now());if(tickTimer){clearInterval(tickTimer);tickTimer=null;}if(window.speechSynthesis){try{speechSynthesis.cancel();}catch(e){}}BT.render();}
+function resetTimer(){const id=BT.drill&&BT.drill.id;if(!id)return;const fromSession=!!BT.session&&!BT.session.done;startDrill(id,fromSession);}
+function pickCue(force){const d=BT.drill;if(!d)return;let next,guard=0;do{next=CUES[Math.floor(Math.random()*CUES.length)];guard++;}while(d.cue&&next.id===d.cue.id&&guard<8);d.cue=next;if(!force){speak(next.say);buzz();}}
+function nextCue(){pickCue(false);}
+function addRep(delta){const d=BT.drill;if(!d||d.id!=='sit')return;d.reps=Math.max(0,d.reps+(delta||1));if(d.reps>=SIT_TARGET)d.ended=true;BT.render();}
+function setRep(n){const d=BT.drill;if(!d||d.id!=='sit')return;d.reps=Math.max(0,n);if(d.reps>=SIT_TARGET)d.ended=true;BT.render();}
+
+function nextPhase(){
+  const d=BT.drill;if(!d)return;
+  d.running=false;d.paused=false;
+  beep('end');
+  if(d.id==='single'){
+    if(d.phase==='left'){d.phase='rest';d.phaseMs=SIDE_REST*1000;d.remaining=d.phaseMs;beginWork();BT.render();return;}
+    if(d.phase==='rest'){d.phase='right';d.side='right';d.phaseMs=SINGLE_SECS*1000;d.remaining=d.phaseMs;d.running=false;BT.render();return;}
+    if(d.phase==='right'){d.ended=true;d.phase='done';d.remaining=0;if(tickTimer){clearInterval(tickTimer);tickTimer=null;}BT.render();return;}
+  }
+  if(d.id==='quick'){
+    if(d.phase==='work'){
+      if(d.round>=QUICK_ROUNDS){d.ended=true;d.phase='done';d.remaining=0;if(tickTimer){clearInterval(tickTimer);tickTimer=null;}BT.render();return;}
+      d.phase='rest';d.phaseMs=QUICK_REST*1000;d.remaining=d.phaseMs;beginWork();BT.render();return;
+    }
+    if(d.phase==='rest'){d.round+=1;d.phase='work';d.phaseMs=QUICK_WORK*1000;d.remaining=d.phaseMs;d.running=false;BT.render();return;}
+  }
+  if(d.id==='react'){
+    if(d.phase==='work'){
+      if(window.speechSynthesis){try{speechSynthesis.cancel();}catch(e){}}
+      if(d.round>=REACT_ROUNDS){d.ended=true;d.phase='done';d.remaining=0;d.cue=null;if(tickTimer){clearInterval(tickTimer);tickTimer=null;}BT.render();return;}
+      d.phase='rest';d.cue=null;d.phaseMs=REACT_REST*1000;d.remaining=d.phaseMs;beginWork();BT.render();return;
+    }
+    if(d.phase==='rest'){d.round+=1;d.phase='work';d.phaseMs=REACT_WORK*1000;d.remaining=d.phaseMs;d.running=false;d.cue=null;BT.render();return;}
+  }
+  if(d.id==='barefoot'){d.ended=true;d.phase='done';d.remaining=0;if(tickTimer){clearInterval(tickTimer);tickTimer=null;}BT.render();return;}
+}
+
+function tick(now){
+  const d=BT.drill;if(!d||!d.running)return;
+  const t=now||BT.now();
+  d.remaining=Math.max(0,d.endAt-t);
+  if(d.id==='react'&&d.phase==='work'&&t>=d.nextCueAt){pickCue(false);d.nextCueAt=t+BT.S.settings.interval*1000;}
+  if(d.remaining<=0){d.remaining=0;nextPhase();return;}
+  const el=document.getElementById('clock');if(el)el.textContent=fmt(d.remaining);
+  const bar=document.getElementById('pbar');if(bar&&d.phaseMs)bar.style.width=Math.max(0,Math.min(100,(1-d.remaining/d.phaseMs)*100))+'%';
+}
+
+function navHtml(){
+  const items=[['today','Today','⌂'],['drills','Drills','☰'],['log','Log','✓'],['help','Help','?']];
+  const on=BT.view==='play'||BT.view==='session'?'today':BT.view;
+  return items.map(([id,lab,ic])=>'<button type="button" data-go="'+id+'" class="'+(on===id?'on':'')+'"><b>'+ic+'</b>'+lab+'</button>').join('');
+}
+
+function weekDots(){const n=weekCount();let h='<div class="dots" aria-hidden="true">';for(let i=0;i<3;i++)h+='<i class="'+(n>i?(i===2?'extra':'on'):'')+'"></i>';return h+'</div>';}
+
+function toggleBtn(key,label,sub){
+  const on=BT.S.settings[key];
+  return '<div class="toggle"><span><strong>'+esc(label)+'</strong>'+(sub?'<div class="note">'+esc(sub)+'</div>':'')+'</span><button type="button" class="sw'+(on?' on':'')+'" data-tog="'+key+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+esc(label)+'"><i></i></button></div>';
+}
+
+function renderToday(){
+  const done=hasToday();
+  return '<div class="card"><h2>Today</h2><p class="mut">About 10 minutes, two or three times a week, before other exercise.</p>'+
+    weekDots()+'<p>'+esc(weekLine())+'</p>'+
+    (done?'<p><span class="pill ok">Today is logged</span></p>':'')+
+    '<button class="xl" type="button" id="start-session">'+(done?'Practice again':'Start today\'s session')+'</button></div>'+
+    '<div class="card"><h3>Your settings</h3>'+
+    toggleBtn('progressions','Balance progressions','When you are steady, add slow head turns and a brief eyes-closed moment on the single-leg drill.')+
+    toggleBtn('mute','Mute voice cues','Also turns off the short vibration on each step cue.')+
+    '<div style="padding-top:10px"><strong>Step-cue timing</strong><div class="note">How long between Left, Right, Forward, or Back.</div><div class="speeds">'+
+    [1.5,2,2.5,3].map(v=>'<button type="button" data-int="'+v+'" class="'+(BT.S.settings.interval===v?'on':'')+'">'+v+'s</button>').join('')+
+    '</div></div></div>'+
+    '<div class="safety"><strong>Before you start.</strong> Stand near a counter or a sturdy chair. If you feel pain or dizziness, stop. If you have not already, check this routine with your physio or doctor first.</div>';
+}
+
+function renderDrills(){
+  return '<h2>Drills</h2><p class="mut">You can do one drill on its own, or use Start today\'s session on the Today tab to go through all five in order.</p>'+
+    DRILLS.map(d=>'<div class="card drill-card"><h3>'+d.icon+' '+esc(d.name)+'</h3><p>'+esc(d.blurb)+'</p><button type="button" data-drill="'+d.id+'">Start this drill</button></div>').join('');
+}
+
+function renderLog(){
+  const list=BT.S.sessions.slice().sort().reverse();
+  const items=list.length?('<ul class="clean">'+list.map(d=>'<li><span>'+esc(prettyDate(d))+'</span>'+(d===todayISO()?'<span class="pill ok">Today</span>':'<span class="pill">Done</span>')+'</li>').join('')+'</ul>'):'<p class="mut">No sessions logged yet.</p>';
+  return '<div class="card"><h2>Session log</h2>'+weekDots()+'<p>'+esc(weekLine())+'</p>'+
+    '<label class="check"><input type="checkbox" id="tick-today"'+(hasToday()?' checked':'')+'> I did a session today</label></div>'+
+    '<div class="card"><h3>Dates</h3>'+items+'</div>';
+}
+
+function renderHelp(){
+  return '<div class="card"><h2>Help &amp; safety</h2>'+
+    '<div class="safety"><p><strong>Please read this first.</strong></p><ul>'+
+    '<li>Use a kitchen counter or a sturdy chair for support.</li>'+
+    '<li>Stop if you feel pain, dizziness, or unsteadiness you cannot control.</li>'+
+    '<li>Check this routine with your physio or doctor before you start, especially if your knees are sore or you have arthritis.</li>'+
+    '</ul><p>This app is a simple practice tool. It is not medical advice, a diagnosis, or a treatment.</p></div></div>'+
+    '<div class="card"><h3>How the routine works</h3>'+
+    '<p>Do it two or three times a week, for about 10 minutes, before your other exercise, while you are fresh.</p>'+
+    '<p>Each timed drill is short. Rest fully between those short sets — that is part of the practice, not time to skip.</p>'+
+    '<p>The ideas come from a training approach that pays attention to quick reactions and balance. This version is a gentle, everyday practice, not an athlete workout.</p>'+
+    '<p>If a drill bothers your knees, skip it and go on to the next one.</p></div>'+
+    '<div class="card"><h3>The five drills</h3><ol>'+
+    '<li><strong>Single-leg balance.</strong> Stand on one leg for 20–30 seconds, then the other, holding a counter. A setting on the Today page can add slow head turns and a brief eyes-closed moment once you feel steady.</li>'+
+    '<li><strong>Quick feet.</strong> Fast, light steps on the spot or over a line on the floor, for 10–15 seconds. Then rest for 45 seconds. Do this three times.</li>'+
+    '<li><strong>Reactive stepping.</strong> The screen shows LEFT, RIGHT, FORWARD, or BACK in big coloured letters and can say the word out loud. Step that way as quickly as you can. You can change the timing or mute the voice on the Today page.</li>'+
+    '<li><strong>Fast sit-to-stand.</strong> From a chair, stand up quickly with control, then sit down slowly. Do this 5 to 8 times. Tap the button each time you stand.</li>'+
+    '<li><strong>Barefoot balance (optional).</strong> On a safe surface, spend half a minute barefoot so your feet can do more of the sensing. Skip this if you prefer.</li>'+
+    '</ol></div>'+
+    '<div class="card"><h3>Add this to your Pixel home screen</h3>'+
+    '<ol><li>Open this page in Chrome.</li>'+
+    '<li>Tap the three-dot menu at the top right.</li>'+
+    '<li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>'+
+    '<li>Tap Add. Balance Trainer will sit with your other apps and can be used offline.</li></ol>'+
+    '<p class="note">If Chrome offers an Install banner, you can use that instead.</p></div>';
+}
+
+function drillIntro(id){
+  const prog=BT.S.settings.progressions;
+  if(id==='single')return '<p>Stand next to a kitchen counter or a sturdy chair. Hold on. Lift one foot and stay as steady as you can for 25 seconds. Then switch legs.</p>'+(prog?'<p><strong>Progression is on.</strong> When you feel steady, slowly turn your head left and right. If that is still easy, close your eyes for a second or two, then open them again.</p>':'<p class="note">Keep the standing knee soft, not locked. You can turn on head-turn and eyes-closed practice from the Today page when this feels easy.</p>');
+  if(id==='quick')return '<p>Take fast, light steps on the spot, or over a line on the floor. Keep the steps small and quick, not high. Move for 12 seconds, then rest for 45 seconds. Do three rounds. Start when you are ready, and rest fully between rounds.</p>';
+  if(id==='react')return '<p>When the screen shows a direction, step that way as quickly as you can, then return to a comfortable stance. The word is large and colour-coded, and it is spoken unless you have muted the voice. This round lasts 25 seconds. You will do two rounds, with a rest in between.</p>';
+  if(id==='sit')return '<p>Sit on a sturdy chair. Stand up as quickly as you can, with control. Sit down slowly. Use the chair arms if you need them. Do this 5 to 8 times. Tap the big button each time you stand up.</p>';
+  if(id==='barefoot')return '<p>This one is optional. On a safe, clear surface, take your shoes off and stand comfortably for 30 seconds so your feet can sense the floor. Hold a counter if you want. Skip this if you would rather keep your shoes on.</p>';
+  return '';
+}
+
+function phaseLabel(d){
+  if(!d)return '';
+  if(d.ended||d.phase==='done')return 'Finished';
+  if(d.id==='single'){if(d.phase==='left')return 'Left leg';if(d.phase==='right')return 'Right leg';if(d.phase==='rest')return 'Rest, then you will switch legs';}
+  if(d.id==='quick'){if(d.phase==='work')return 'Round '+d.round+' of '+QUICK_ROUNDS+' — quick steps';if(d.phase==='rest')return 'Rest after round '+d.round;}
+  if(d.id==='react'){if(d.phase==='work')return 'Round '+d.round+' of '+REACT_ROUNDS;if(d.phase==='rest')return 'Rest after round '+d.round;}
+  if(d.id==='barefoot')return 'Barefoot standing';
+  if(d.id==='sit')return d.reps>=SIT_MIN?'Nice work — you can stop at 5, or continue to 8':'Tap each time you stand';
+  return '';
+}
+
+function timerButtons(d){
+  if(d.ended)return '';
+  const startLabel=!d.running&&!d.paused?'Start':(d.paused?'Resume':'Pause');
+  return '<div class="row"><button type="button" class="grow" id="tog-timer">'+startLabel+'</button><button type="button" class="sec" id="reset-timer">Reset</button></div>';
+}
+
+function renderPlay(){
+  const d=BT.drill;if(!d)return '<p>No drill is running.</p>';
+  const meta=DRILLS.find(x=>x.id===d.id);
+  let body='<div class="card"><h2>'+esc(meta.name)+'</h2>'+drillIntro(d.id);
+  if(d.id==='sit'){
+    body+='<div class="phase">'+esc(phaseLabel(d))+'</div><div class="counter" id="reps">'+d.reps+'</div><p class="mid mut">of '+SIT_TARGET+'</p>'+
+      '<div class="row"><button type="button" class="xl grow" id="rep-plus" '+(d.reps>=SIT_TARGET?'disabled':'')+'>I stood up</button></div>'+
+      '<div class="row" style="margin-top:8px"><button type="button" class="sec grow" id="rep-minus" '+(d.reps<=0?'disabled':'')+'>Undo</button></div>';
+  } else {
+    body+='<div class="phase" id="phase">'+esc(phaseLabel(d))+'</div>';
+    if(d.id==='react'&&d.phase==='work'&&d.cue)body+='<div class="cue '+d.cue.id+'" id="cue">'+esc(d.cue.id)+'</div>';
+    else if(d.id==='react'&&d.phase==='work'&&!d.cue)body+='<div class="cue FORWARD" id="cue" style="opacity:.35">Ready</div>';
+    body+='<div class="big" id="clock">'+fmt(d.remaining)+'</div>'+
+      '<div class="bar" style="height:10px;background:var(--pri2);border-radius:9px;overflow:hidden;margin:0 0 16px"><i id="pbar" style="display:block;height:100%;width:'+(d.phaseMs?Math.max(0,Math.min(100,(1-d.remaining/d.phaseMs)*100)):0)+'%;background:var(--pri)"></i></div>'+
+      timerButtons(d);
+    if(d.ended)body+='<p class="mid">That drill is done.</p>';
+    else if(d.paused)body+='<p class="mut mid">Paused</p>';
+    else if(!d.running&&(d.phase==='right'||(d.phase==='work'&&d.round>1)))body+='<p class="mut mid">Press Start when you are ready for the next part.</p>';
+  }
+  const canFinish=d.ended||(d.id==='sit'&&d.reps>=SIT_MIN);
+  if(BT.session&&!BT.session.done){
+    if(canFinish)body+='<button class="xl" type="button" id="finish-drill">'+(d.id===DRILLS[DRILLS.length-1].id?'Finish the session':'Continue to the next drill')+'</button>';
+    if(d.id==='barefoot'||!d.ended)body+='<button class="xl sec" type="button" id="skip-drill" style="background:var(--pri2);color:var(--ink)">'+(d.id==='barefoot'?'Skip this optional drill':'Skip this drill')+'</button>';
+  } else if(canFinish){
+    body+='<button class="xl sec" type="button" id="back-drills" style="background:var(--pri2);color:var(--ink)">Back to drills</button>';
+  }
+  return body+'</div>';
+}
+
+function renderSession(){
+  const s=BT.session;if(!s)return renderToday();
+  if(s.done){
+    return '<div class="card"><h2>Session complete</h2><p>Nicely done. This session is logged for today.</p>'+weekDots()+'<p>'+esc(weekLine())+'</p><button class="xl" type="button" data-go="today">Back to Today</button></div>';
+  }
+  if(s.intro){
+    return '<div class="card"><h2>Today\'s session</h2>'+
+      '<p>This takes about 10 minutes. Do it before your other exercise, while you are fresh.</p>'+
+      '<p>There are five short drills. Rest fully between the timed sets. Stand near a counter or a sturdy chair so you can steady yourself.</p>'+
+      '<p>If anything hurts, or you feel dizzy, stop.</p>'+
+      '<button class="xl" type="button" id="begin-first">Start the first drill</button>'+
+      '<button class="xl sec" type="button" data-go="today" style="background:var(--pri2);color:var(--ink)">Not now</button></div>';
+  }
+  // Should be on a drill; if we landed here mid-index without a drill, start it.
+  return '<div class="card"><p>Loading the next drill…</p></div>';
+}
+
+function render(){
+  const app=document.getElementById('app');
+  const nav=document.getElementById('nav');
+  const ttl=document.getElementById('ttl');
+  if(ttl)ttl.textContent='Balance Trainer';
+  if(nav)nav.innerHTML=navHtml();
+  let html='';
+  if(BT.view==='today')html=renderToday();
+  else if(BT.view==='drills')html=renderDrills();
+  else if(BT.view==='log')html=renderLog();
+  else if(BT.view==='help')html=renderHelp();
+  else if(BT.view==='play')html=renderPlay();
+  else if(BT.view==='session')html=renderSession();
+  else html=renderToday();
+  app.innerHTML=html;
+  if(BT.view==='session'&&BT.session&&!BT.session.done&&!BT.session.intro){
+    const id=DRILLS[BT.session.i].id;
+    if(!BT.drill||BT.drill.id!==id){startDrill(id,true);return;}
+  }
+}
+
+document.getElementById('hh').addEventListener('click',()=>BT.go('help'));
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-go]');
+  if(b)BT.go(b.getAttribute('data-go'));
+});
+document.getElementById('app').addEventListener('click',e=>{
+  const t=e.target.closest('button, input');
+  if(!t)return;
+  if(t.id==='start-session'){startGuided();return;}
+  if(t.id==='begin-first'){BT.session.intro=false;BT.session.i=0;startDrill(DRILLS[0].id,true);return;}
+  if(t.id==='finish-drill'){finishDrill();return;}
+  if(t.id==='skip-drill'){skipDrill();return;}
+  if(t.id==='back-drills'){BT.go('drills');return;}
+  if(t.id==='tog-timer'){toggleTimer();return;}
+  if(t.id==='reset-timer'){resetTimer();return;}
+  if(t.id==='rep-plus'){addRep(1);return;}
+  if(t.id==='rep-minus'){addRep(-1);return;}
+  if(t.id==='tick-today'){setTodayLogged(t.checked);BT.render();return;}
+  const go=t.getAttribute('data-go');if(go){BT.go(go);return;}
+  const drill=t.getAttribute('data-drill');if(drill){startDrill(drill,false);return;}
+  const tog=t.getAttribute('data-tog');if(tog){BT.S.settings[tog]=!BT.S.settings[tog];save();BT.render();return;}
+  const int=t.getAttribute('data-int');if(int){BT.S.settings.interval=Number(int);save();BT.render();return;}
+});
+
+BT.render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
